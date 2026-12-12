@@ -37,7 +37,8 @@ with tarfile.open(fileobj=io.BytesIO(original_source), mode='r:gz') as original,
         changed.addfile(member, original.extractfile(member) if member.isfile() else None)
 rejects('Incomplete corresponding source', 'corresponding source missing or differs')
 source.write_bytes(original_source)
-archives = [p for p in directory.iterdir() if p.name.startswith(f'tintfetch_{version}_') and 'source' not in p.name and (p.name.endswith('.tar.gz') or p.suffix == '.zip')]
+source_name = f'tintfetch_{version}_source.tar.gz'
+archives = [p for p in directory.iterdir() if p.name.startswith(f'tintfetch_{version}_') and p.name != source_name and (p.name.endswith('.tar.gz') or p.suffix == '.zip')]
 assert len(archives) == 1, archives
 archive = archives[0]
 original_bin = archive.read_bytes()
