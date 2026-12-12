@@ -1,9 +1,8 @@
 NAME := tintfetch
 VERSION ?= 0.3.7-dev
-GO ?= go
+CARGO ?= cargo
 PYTHON ?= python3
 INSTALL ?= install
-GO_LDFLAGS ?= -buildid=
 PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 MANDIR ?= $(PREFIX)/share/man
@@ -12,18 +11,15 @@ LICENSEDIR ?= $(PREFIX)/share/licenses/$(NAME)
 DESTDIR ?=
 SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null || echo 0)
 export SOURCE_DATE_EPOCH
-export GOTOOLCHAIN := local
-export GOPROXY := off
-export GOSUMDB := off
 
 .PHONY: all build check install uninstall clean dist check-provenance
 all: build
 build:
 	mkdir -p build
-	$(GO) build -buildvcs=false -trimpath -ldflags '$(GO_LDFLAGS) -X github.com/ffgan/tintfetch/cmd.Version=$(VERSION)' -o build/$(NAME) .
+	VERSION='$(VERSION)' $(CARGO) build --release
+	cp -f target/release/$(NAME) build/$(NAME)
 check: check-provenance
-	$(GO) test ./...
-	$(GO) vet ./...
+	VERSION='$(VERSION)' $(CARGO) test
 check-provenance:
 	$(PYTHON) scripts/check-provenance.py
 	$(PYTHON) scripts/generate-arm-ids.py --check
