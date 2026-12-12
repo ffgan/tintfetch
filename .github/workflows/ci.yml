@@ -20,47 +20,21 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          go-version-file: .go-version
-          cache: false
+          components: rustfmt
       - name: Test
         shell: bash
-        run: |
-          set -euo pipefail
-          pkgs=$(go list ./... | grep -v '/e2e$')
-          go test $pkgs
-
-  e2e:
-    name: e2e (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.0.0
-        with:
-          go-version-file: .go-version
-          cache: false
-      - name: End to end
-        run: go test -count=1 ./e2e/
+        run: cargo test --locked --offline
 
   package:
     name: package
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          go-version-file: .go-version
-          cache: false
-      - uses: nttld/setup-ndk@v1.6.0
-        id: ndk
-        with:
-          ndk-version: r27d
-          add-to-path: false
+          components: rustfmt
       - name: Version
         shell: bash
         run: |
@@ -71,8 +45,6 @@ jobs:
           fi
           echo "VERSION=$ver" >> "$GITHUB_ENV"
       - name: Build archives
-        env:
-          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
         run: bash scripts/build-release.sh
       - name: Upload archives
         if: github.ref_type == 'tag'
@@ -83,56 +55,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  package-ios:
-    name: package ios/arm64
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.0.0
-        with:
-          go-version-file: .go-version
-          cache: false
-      - name: Version
-        run: |
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            ver="${GITHUB_REF_NAME#v}"
-          else
-            ver="0.0.0-ci"
-          fi
-          echo "VERSION=$ver" >> "$GITHUB_ENV"
-      - name: Build ios/arm64
-        run: bash scripts/build-release.sh ios/arm64
-      - name: Upload archive
-        if: github.ref_type == 'tag'
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: dist-ios
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 14
-
   publish:
     name: publish release
-    needs: [test, e2e, package, package-ios, source-audit]
+    needs: [test, package, source-audit]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          go-version-file: .go-version
-          cache: false
+          components: rustfmt
       - uses: actions/download-artifact@v8.0.2
         with:
           pattern: dist-*
           merge-multiple: true
           path: downloaded
       - name: Version
-        run: |
-          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-          echo "GO_VERSION=$(tr -d '[:space:]' < .go-version)" >> "$GITHUB_ENV"
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - name: Collect archives
         run: |
           mkdir -p dist
@@ -157,13 +98,7 @@ jobs:
           generate_release_notes: true
           files: dist/*
           body: |
-            用 Go ${{ env.GO_VERSION }} 构建。这是目前仍在维护的最老 Go 版本，二进制保持它的系统要求（macOS 12，Linux ppc64 的 ELFv1）。
-
-            覆盖该版本 `go tool dist list` 的全部目标。32 位 ARM 提供 ARMv5、ARMv6、ARMv7。MIPS 同时提供 hardfloat 和 softfloat。
-
-            `android/386`、`android/amd64`、`android/armv7` 用 Android NDK r27d（API 21）做外部链接。`ios/arm64` 用 Xcode 的 iOS SDK，最低系统版本是 iOS 12。其余目标都是 `CGO_ENABLED=0`。
-
-            Go 1.26 已经去掉 `windows/arm`，也不再列出 `freebsd/riscv64`，所以这两个移植不在这个 release 里。
+            用稳定版 Rust 工具链构建。`Cargo.toml` 要求 Rust 1.80 或更新。这个 release 提供 CI 主机的 Linux 二进制。其它目标需要本机已安装对应的 Rust target，再用 `scripts/build-release.sh` 交叉编译。
 
             每个二进制包包含 LICENSE、COPYING、THIRD_PARTY_NOTICES 和源码说明。完整对应源码在同一 release 的 `tintfetch_*_source.tar.gz`，二进制按 GPL-2.0-or-later 分发。SHA-256 在 `tintfetch_*_checksums.txt`。
 
@@ -171,6 +106,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
       - name: Verify local audited files
         run: make check-provenance
       - name: Compare with pinned upstream references
@@ -180,9 +118,5 @@ jobs:
             curl --fail --location --retry 3 "$url" -o "build/upstream/$name" || exit 1
           done
           python3 scripts/check-provenance.py --upstream-dir build/upstream
-      - uses: actions/setup-go@v7.0.0
-        with:
-          go-version-file: .go-version
-          cache: false
       - run: make build && sh scripts/smoke.sh && sh scripts/reproducible.sh
       - run: sh scripts/test-release-source.sh

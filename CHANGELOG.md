@@ -2,6 +2,8 @@
 
 ## 0.3.7 — Unreleased
 
+- Replace the Go implementation, CI, and DEB/RPM packaging with the Rust crate.
+  Vendored crates keep offline builds.
 - Standardize Tintfetch naming across binaries, archives, module path, repository,
   tests and native configuration namespace; retain Neofetch config fallbacks.
 - Preserve native HyFetch coloring/configuration, fastfetch-style modules, platform

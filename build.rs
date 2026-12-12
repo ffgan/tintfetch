@@ -11,17 +11,17 @@ fn main() {
     println!("cargo:rustc-env=TINTFETCH_VERSION={version}");
 
     let out_dir = env::var("OUT_DIR").unwrap();
+    let manifest = env::var("CARGO_MANIFEST_DIR").unwrap();
     let mut entries: Vec<(String, String)> = Vec::new();
-    let assets = Path::new("assets");
-    if let Ok(read) = fs::read_dir(assets) {
+    let assets = Path::new(&manifest).join("assets");
+    if let Ok(read) = fs::read_dir(&assets) {
         for ent in read.flatten() {
             let path = ent.path();
             if !path.is_file() {
                 continue;
             }
             let name = ent.file_name().to_string_lossy().into_owned();
-            let abs = fs::canonicalize(&path).unwrap_or(path);
-            entries.push((name, abs.to_string_lossy().replace('\\', "/")));
+            entries.push((name, path.to_string_lossy().replace('\\', "/")));
         }
     }
     entries.sort_by(|a, b| a.0.cmp(&b.0));

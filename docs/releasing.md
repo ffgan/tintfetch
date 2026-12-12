@@ -11,9 +11,8 @@ On 2026-11-15 the maintainer authorized observing GPL-2.0-or-later for the ARM
 ID registry and its resulting binary-distribution obligations. The generated
 registry combines util-linux GPL data and Fastfetch MIT additions. Its pinned
 upstream inputs and generator are in the source tree. Other MIT source files
-retain their license; the compiled Go runtime retains its BSD-3-Clause notice.
-The aggregate RPM License expression is
-`GPL-2.0-or-later AND MIT AND BSD-3-Clause`.
+retain their license. Vendored Rust crates are used under their MIT option.
+The aggregate RPM License expression is `GPL-2.0-or-later AND MIT`.
 
 COPYING contains the full GPL text; LICENSE explains the MIT scope, and
 THIRD_PARTY_NOTICES preserves source/runtime attribution. `make install`, Debian,
@@ -46,7 +45,6 @@ the exact upstream archive and packaging needed to rebuild them.
 make check
 make build
 sh scripts/smoke.sh
-go test -race ./...
 sh scripts/reproducible.sh
 ```
 
@@ -54,8 +52,9 @@ sh scripts/reproducible.sh
 ARM table offline. Follow provenance.md for an independent comparison with the
 pinned artwork references. The source distribution includes the unmodified ARM
 inputs and the generator; all 209 earlier mappings retain their display names.
-Go 1.26+ is required; Python 3 is a build/test dependency, not a runtime dependency.
-No third-party Go module dependencies or toolchain/module downloads are required.
+Rust 1.80+ (`rustc`, `cargo`, `rustfmt`) is required. Python 3 is a build/test
+dependency, not a runtime dependency. Third-party crates are vendored under
+`vendor/`; builds pass `--locked --offline` and do not download crates.
 External detection/rendering commands remain optional and probes run as the user.
 Bash configuration and command modules are explicit features; selected weather
 and public-IP modules contact external services, using HTTPS defaults.
@@ -67,21 +66,18 @@ review; their results do not establish ownership or replace human responsibility
 
 ## Fedora review candidate
 
-The SPEC uses an immutable upstream commit for Source0 and the matching
-`packaging/rpm/go-vendor-tools.toml` for Source1. Both must refer to a published
-source revision containing the current notices and source changes. When making
-a new source snapshot, update commit, snapdate, Release and the changelog together.
-The SPEC builds with Fedora Go macros and system C flags, keeps PIE/RELRO/build
-IDs and debuginfo, and checks tests, provenance, CLI behavior and license metadata.
+The SPEC builds the tarball produced by `make dist` from the same checkout.
+When making a new source snapshot, update Version, Release and the changelog
+together. The SPEC builds with cargo `--locked --offline`, keeps the system
+Rust hardening flags, and checks tests, provenance and CLI behavior.
 
-On a Fedora build host, install rpm-build, rpmdevtools, go-rpm-macros,
-go-vendor-tools, askalono-cli, make, gcc, glibc-devel, Python 3 and Go 1.26+.
-Then download the fixed sources and build:
+On a Fedora build host, install rpm-build, make, gcc, python3, rust, cargo
+and rustfmt. Then build the source archive and the packages:
 
 ```sh
-mkdir -p build/fedora-review/SOURCES
-spectool -g -C build/fedora-review/SOURCES packaging/rpm/tintfetch.spec
+make dist VERSION=0.3.7
 rpmbuild -ba packaging/rpm/tintfetch.spec \
+  --define "_sourcedir $PWD/build" \
   --define "_topdir $PWD/build/fedora-review"
 rpmlint packaging/rpm/tintfetch.spec \
   build/fedora-review/SRPMS/*.rpm build/fedora-review/RPMS/*/*.rpm
@@ -90,12 +86,8 @@ sudo mock -r fedora-rawhide-x86_64 \
   --resultdir "$PWD/build/fedora-review/mock-rawhide"
 ```
 
-There are no Go modules to vendor. go-vendor-tools scans the license files and
-checks the aggregate expression. The config explicitly classifies COPYING's
-later-version grant and the nonstandard THIRD_PARTY_NOTICES filename by hash;
-these classifications are based on the supplied license texts and source grants.
-It does not suppress missing/unknown licenses. The license files are installed
-explicitly with `%license`, with no separate Go library packages.
+Crates are vendored in the source archive. The license files are installed
+explicitly with `%license`.
 
 Before filing a review, check existing packages, retirement history and review
 requests, confirm the maintainer's Fedora account/group status, and obtain
@@ -112,11 +104,10 @@ human sign-offs, sponsorship or Fedora acceptance are fabricated by these tools.
 
 ## Debian
 
-The debian/ recipe targets build roots with Go 1.26+. Run
-`dpkg-buildpackage -us -uc -b`, Lintian and the debian/tests installed-package
-smoke test; use sbuild/pbuilder before seeking sponsorship. A source upload needs
-an appropriately named original tarball. dwz is skipped for Go compressed DWARF;
-normal stripping and debug-package generation remain enabled. Examples stay in
+The debian/ recipe targets build roots with Rust 1.80+ (`rustc`, `cargo`,
+`rustfmt`). Run `dpkg-buildpackage -us -uc -b`, Lintian and the debian/tests
+installed-package smoke test; use sbuild/pbuilder before seeking sponsorship.
+A source upload needs an appropriately named original tarball. Examples stay in
 documentation, and no maintainer scripts execute user configuration.
 
 ## Policy references

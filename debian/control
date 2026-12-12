@@ -2,7 +2,7 @@ Source: tintfetch
 Section: utils
 Priority: optional
 Maintainer: ffgan <ffgandev@gmail.com>
-Build-Depends: debhelper-compat (= 13), python3, golang-any (>= 2:1.26~)
+Build-Depends: debhelper-compat (= 13), python3, rustc, cargo, rustfmt
 Standards-Version: 4.7.2
 Homepage: https://github.com/ffgan/tintfetch
 Rules-Requires-Root: no
@@ -15,6 +15,6 @@ Depends: ${misc:Depends}, ${shlibs:Depends}
 Suggests: hyfetch, pciutils, x11-xserver-utils
 Description: display system information with colorful distribution artwork
  Tintfetch displays operating system, hardware and desktop information.
- It includes native HyFetch color profiles and fastfetch-style information
- modules, with plain text and JSON output. Optional external applications
- provide additional rendering backends.
+ It is written in Rust and includes HyFetch color profiles and fastfetch-style
+ information modules, with plain text and JSON output. Optional external
+ applications provide additional rendering backends.

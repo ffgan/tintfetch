@@ -1,5 +1,6 @@
 //! uname answers, from the syscall when the kernel exposes it.
 
+#[cfg(target_os = "linux")]
 use std::sync::OnceLock;
 
 use crate::util::command_output;

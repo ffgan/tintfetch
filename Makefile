@@ -16,10 +16,10 @@ export SOURCE_DATE_EPOCH
 all: build
 build:
 	mkdir -p build
-	VERSION='$(VERSION)' $(CARGO) build --release
+	VERSION='$(VERSION)' $(CARGO) build --release --locked --offline
 	cp -f target/release/$(NAME) build/$(NAME)
 check: check-provenance
-	VERSION='$(VERSION)' $(CARGO) test
+	VERSION='$(VERSION)' $(CARGO) test --locked --offline
 check-provenance:
 	$(PYTHON) scripts/check-provenance.py
 	$(PYTHON) scripts/generate-arm-ids.py --check

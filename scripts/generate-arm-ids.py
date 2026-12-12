@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate the native ARM ID registry from bundled, pinned upstream sources.
 
-The inputs are included so source distributions can reproduce the generated Go
-without network access. util-linux data is GPL-2.0-or-later. Fastfetch additions
-and display spellings are MIT; the combined generated table retains both.
+The inputs are included so source distributions can reproduce the generated
+Rust table without network access. util-linux data is GPL-2.0-or-later.
+Fastfetch additions and display spellings are MIT; the combined generated
+table retains both.
 """
 import argparse
 import hashlib
@@ -11,16 +12,18 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = {
     'lscpu-arm.c': '9286505dc43d50acecfaec26c21b62746b6a9f4cf9de1a8797ff2fa800e3ee18',
     'fastfetch_cpu_arm.h': '771487aac6311c9cef0b845c39833252674bfdafee0e0cb2f1e9187a63e8eac5',
 }
+TARGET = ROOT / 'src/sysinfo/arm.rs'
 
 
 def source(name):
-    data = (ROOT / 'internal/CLI/data' / name).read_bytes()
+    data = (ROOT / 'data/arm' / name).read_bytes()
     if hashlib.sha256(data).hexdigest() != SOURCES[name]:
         raise SystemExit(f'pinned ARM source changed: {name}')
     return data.decode()
@@ -60,35 +63,72 @@ def render():
         '// Copyright (C) 2018 Riku Voipio <riku.voipio@iki.fi>',
         '// Copyright (c) 2021-2023 Linus Dierheimer',
         '// Copyright (c) 2022-2026 Carter Li',
-        '// Copyright (c) 2026 ffgan (Go conversion)',
-        '// Inputs, revisions and notices: data/README and docs/provenance.md.',
-        '', 'package cli', '', 'var armVendors = map[uint32]string{',
+        '// Copyright (c) 2026 ffgan (Rust conversion)',
+        '// Inputs, revisions and notices: data/arm/README and docs/provenance.md.',
+        '',
+        'use std::collections::HashMap;',
+        'use std::sync::OnceLock;',
+        '',
+        "fn vendors() -> &'static HashMap<u32, &'static str> {",
+        "    static MAP: OnceLock<HashMap<u32, &'static str>> = OnceLock::new();",
+        '    MAP.get_or_init(|| {',
+        '        HashMap::from([',
     ]
-    lines.extend(f'0x{k:x}: {json.dumps(v)},' for k, v in sorted(vendors.items()))
-    lines.extend(['}', '', 'var armParts = map[uint32]map[uint32]string{'])
+    lines.extend(f'            (0x{k:x}, {json.dumps(v)}),' for k, v in sorted(vendors.items()))
+    lines.extend([
+        '        ])',
+        '    })',
+        '}',
+        '',
+        "fn parts() -> &'static HashMap<u32, HashMap<u32, &'static str>> {",
+        "    static MAP: OnceLock<HashMap<u32, HashMap<u32, &'static str>>> = OnceLock::new();",
+        '    MAP.get_or_init(|| {',
+        '        let mut m = HashMap::new();',
+    ])
     for impl, entries in sorted(parts.items()):
-        lines.append(f'0x{impl:x}: {{')
-        lines.extend(f'0x{k:x}: {json.dumps(v)},' for k, v in sorted(entries.items()))
-        lines.append('},')
-    lines.append('}')
-    # gofmt is part of the required Go toolchain; it makes output independent of
+        lines.append(f'        m.insert(0x{impl:x}, HashMap::from([')
+        lines.extend(f'            (0x{k:x}, {json.dumps(v)}),' for k, v in sorted(entries.items()))
+        lines.append('        ]));')
+    lines.extend([
+        '        m',
+        '    })',
+        '}',
+        '',
+        'pub(crate) fn arm_vendor(impl_id: u32) -> String {',
+        '    match vendors().get(&impl_id).copied() {',
+        '        Some(s) if s != "Unknown" => s.to_string(),',
+        '        _ => String::new(),',
+        '    }',
+        '}',
+        '',
+        "pub(crate) fn arm_part_name(impl_id: u32, part: u32) -> Option<&'static str> {",
+        '    parts().get(&impl_id)?.get(&part).copied()',
+        '}',
+        '',
+    ])
+    # rustfmt is part of the required toolchain; it makes output independent of
     # handwritten alignment and stable across Python versions.
-    result = subprocess.run(['gofmt'], input='\n'.join(lines)+'\n', text=True, capture_output=True, check=True)
-    return result.stdout
+    with tempfile.NamedTemporaryFile('w', suffix='.rs', delete=False) as handle:
+        handle.write('\n'.join(lines))
+        path = Path(handle.name)
+    try:
+        subprocess.run(['rustfmt', '--edition', '2021', str(path)], check=True)
+        return path.read_text()
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    target = ROOT / 'internal/CLI/armids_data.go'
     generated = render()
     if args.check:
-        if target.read_text() != generated:
+        if not TARGET.is_file() or TARGET.read_text() != generated:
             raise SystemExit('generated ARM registry differs; run scripts/generate-arm-ids.py')
         print('Pinned ARM inputs and generated registry verified')
     else:
-        target.write_text(generated)
+        TARGET.write_text(generated)
 
 
 if __name__ == '__main__':

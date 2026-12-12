@@ -1,9 +1,9 @@
 # Compatibility after the master merge
 
-Tintfetch is a native Go system information application. The integration preserves origin/master
-at de3e5aa, including its native Go HyFetch color profiles, complete preset/font
+Tintfetch is a native Rust system information application. The integration preserves origin/master
+at de3e5aa, including its HyFetch color profiles, complete preset/font
 catalogs, interactive configuration, fastfetch-style module catalog, and platform
-probes. Go 1.26+ is required. Those features are implemented in this repository;
+probes. Rust 1.80+ is required. Those features are implemented in this repository;
 a separately installed HyFetch program is not required.
 
 Use `--help` for the actual CLI and `--list-presets` for the native preset catalog. Native HyFetch flags include `-p`/`--preset`,

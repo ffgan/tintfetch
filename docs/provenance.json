@@ -2027,12 +2027,12 @@
       "reference": "neofetch-original",
       "comparison": "text"
     },
-    "internal/hyfetch/data/presets.json": {
+    "data/hyfetch/presets.json": {
       "sha256": "a62764925910d3fc4c37b5f0fc1ccf9a978b4746330fcb849fa15ba997b5ff44",
       "reference": "hyfetch-presets",
       "comparison": "json-subset"
     },
-    "internal/hyfetch/data/font_logos.json": {
+    "data/hyfetch/font_logos.json": {
       "sha256": "bfc981e830d68faf51417619d8d9059d189f4c97246f958f464e5060f037d49b",
       "reference": "hyfetch-fonts",
       "comparison": "bytes"

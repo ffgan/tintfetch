@@ -9,15 +9,15 @@ License: MIT
 Comment: Includes code and artwork migrated from the HyFetch-maintained
  Neofetch script. The reference revision and asset checksums are recorded
  in docs/provenance.md and docs/assets.sha256. The combined executable is
- distributed under GPL-2.0-or-later with the MIT and BSD notices retained.
+ distributed under GPL-2.0-or-later with the MIT notices retained.
 
-Files: internal/hyfetch/okhsl.go
+Files: src/hyfetch/okhsl.rs
 Copyright: 2021 Björn Ottosson
            2026 ffgan
 License: MIT
 Comment: Adapted from the MIT-licensed ok_color.h; see docs/provenance.md.
 
-Files: internal/CLI/armids_data.go internal/CLI/data/fastfetch_cpu_arm.h
+Files: src/sysinfo/arm.rs data/arm/fastfetch_cpu_arm.h
 Copyright: 2018 Riku Voipio <riku.voipio@iki.fi>
            2021-2023 Linus Dierheimer
            2022-2026 Carter Li
@@ -26,9 +26,18 @@ License: GPL-2.0-or-later and MIT
 Comment: Generated from the pinned util-linux GPL tables and Fastfetch
  additions/spellings. Corresponding inputs and the generator are included.
 
-Files: internal/CLI/data/lscpu-arm.c
+Files: data/arm/lscpu-arm.c
 Copyright: 2018 Riku Voipio <riku.voipio@iki.fi>
 License: GPL-2.0-or-later
+
+Files: vendor/*
+Copyright: the upstream crate authors; see each crate's license file
+License: MIT
+Comment: serde, serde_json, libc and their dependencies are MIT OR Apache-2.0,
+ except memchr (Unlicense OR MIT) and unicode-ident ((MIT OR Apache-2.0) AND
+ Unicode-3.0, build-time only). This package elects the MIT option wherever
+ it is offered. The Rust standard library linked into the binary is used
+ under its MIT option. See THIRD_PARTY_NOTICES.
 
 License: GPL-2.0-or-later
  This program is free software; you can redistribute it and/or modify
@@ -63,32 +72,3 @@ License: MIT
  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
-
-Comment: Compiled executables also contain the Go runtime and standard library.
- Copyright 2009 The Go Authors. Their notice is also in THIRD_PARTY_NOTICES.
-License: BSD-3-Clause
- Redistribution and use in source and binary forms, with or without
- modification, are permitted provided that the following conditions are
- met:
- .
-    * Redistributions of source code must retain the above copyright
- notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above
- copyright notice, this list of conditions and the following disclaimer
- in the documentation and/or other materials provided with the
- distribution.
-    * Neither the name of Google LLC nor the names of its
- contributors may be used to endorse or promote products derived from
- this software without specific prior written permission.
- .
- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
- "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
- LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
- A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
- OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
- LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
- DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
- THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

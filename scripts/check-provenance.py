@@ -28,7 +28,7 @@ def main():
         return
     files = audit['files']
     expected = {str(p.relative_to(ROOT)) for p in (ROOT / 'assets').iterdir()}
-    expected |= {str(p.relative_to(ROOT)) for p in (ROOT / 'internal/hyfetch/data').iterdir()}
+    expected |= {str(p.relative_to(ROOT)) for p in (ROOT / 'data/hyfetch').iterdir()}
     if set(files) != expected:
         raise SystemExit('audit inventory differs from embedded assets/data')
     manifest = dict(line.split('  ', 1)[::-1] for line in (ROOT / 'docs/assets.sha256').read_text().splitlines())

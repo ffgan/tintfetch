@@ -3,8 +3,8 @@
 // Copyright (C) 2018 Riku Voipio <riku.voipio@iki.fi>
 // Copyright (c) 2021-2023 Linus Dierheimer
 // Copyright (c) 2022-2026 Carter Li
-// Copyright (c) 2026 ffgan (Go conversion)
-// Inputs, revisions and notices: data/README and docs/provenance.md.
+// Copyright (c) 2026 ffgan (Rust conversion)
+// Inputs, revisions and notices: data/arm/README and docs/provenance.md.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;

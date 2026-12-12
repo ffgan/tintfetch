@@ -1,6 +1,6 @@
 # Tintfetch
 
-一个用于快速展示当前系统信息的命令行工具，对标 neofetch / hyfetch。纯 Go 实现，单个二进制文件，默认在左侧绘制发行版 ASCII logo，右侧列出主机信息。
+一个用于快速展示当前系统信息的命令行工具，对标 neofetch / hyfetch。Rust 实现，单个二进制文件，默认在左侧绘制发行版 ASCII logo，右侧列出主机信息。
 
 hyfetch 的旗帜配色、预设、`hyfetch.json` 和命令行参数可以直接用。没有 hyfetch 配置、也没传相关参数时，输出仍是原来的 neofetch 风格。
 
@@ -8,32 +8,20 @@ hyfetch 的旗帜配色、预设、`hyfetch.json` 和命令行参数可以直接
 
 [Releases](https://github.com/ffgan/tintfetch/releases) 里按平台放了压缩包。Windows 是 `.zip`，其他系统是 `.tar.gz`。新包里是可执行文件、`LICENSE`、`COPYING`、`THIRD_PARTY_NOTICES`、`SOURCE.txt` 和这份说明。同一个 release 里的 `tintfetch_<version>_checksums.txt` 是 SHA-256。
 
-这些包用当前还在维护的最老 Go 版本构建，版本号写在 [`.go-version`](.go-version)（现在是 Go 1.26）。二进制沿用这个工具链的系统要求，例如 macOS 12，以及 Linux ppc64 的 ELFv1。
-
-目标来自该版本的 `go tool dist list`。32 位 ARM 会另外打出 ARMv5、ARMv6、ARMv7；MIPS 会同时打出 hardfloat 和 softfloat。文件名里的系统、架构和变体能直接对上：
-
-- `linux_armv6` 给树莓派 Zero 这种 ARMv6，`linux_armv5` 给更老的设备，一般的 32 位 ARM 用 `linux_armv7`。FreeBSD、NetBSD、OpenBSD、Plan 9 也是同样三份。
-- 没有硬件浮点的 MIPS 机器用 `*_softfloat`，有 FPU 的用 `*_hardfloat`。
-- `android_arm64` 不依赖 NDK，可以放进 Termux。`android_386`、`android_amd64`、`android_armv7` 链接 Android 系统 libc（API 21）。
-- `ios_arm64` 面向真机（最低 iOS 12），`ios_amd64` 面向 x86_64 模拟器。
-- `js_wasm` 和 `wasip1_wasm` 里的文件名是 `tintfetch.wasm`。
-
-Go 1.26 已经去掉 `windows/arm`，也不再提供 `freebsd/riscv64`，所以发布里没有这两项。
+发布包用稳定版 Rust 工具链构建。`Cargo.toml` 要求 Rust 1.80 或更新。默认提供 CI 主机的 Linux 包。其它目标需要本机已经安装对应的标准库，再用 `scripts/build-release.sh <triple>` 交叉编译。Windows 包是 zip，其余是 tar.gz。
 
 ## 构建
 
-需要 Go 1.26 或更新的版本。
+需要 `rustc`、`cargo` 和 `rustfmt`，版本不低于 1.80。第三方 crate 在 `vendor/` 里，构建不访问网络。
 
 ```bash
-go build -o tintfetch .
+make build
 ```
 
-打出和 release 相同的一套包：
+产物是 `build/tintfetch`。打出当前主机的发布包：
 
 ```bash
-# android/386、android/amd64、android/arm 需要 ANDROID_NDK_HOME。
-# ios/arm64 只能在装了 Xcode 的 macOS 上编。
-VERSION=0.3.6 ANDROID_NDK_HOME=/opt/android-ndk bash scripts/build-release.sh
+VERSION=0.3.7 bash scripts/build-release.sh
 ```
 
 ## 用法
@@ -125,7 +113,7 @@ OKHSL 转换保留 Björn Ottosson 的 MIT 署名。正式入库仍需发行版�
 
 ARM ID 表明确采用 util-linux 的 GPL-2.0-or-later 数据，并保留 Fastfetch 的 MIT
 贡献声明。包含该表的 Tintfetch 二进制按 GPL-2.0-or-later 分发；其余 MIT 源文件
-继续保留 MIT 许可，Go 运行时保留 BSD 声明。完整 GPL 文本见 `COPYING`，逐项说明
+继续保留 MIT 许可。Rust 标准库以及 serde、serde_json、libc 按它们的 MIT 选项使用。完整 GPL 文本见 `COPYING`，逐项说明
 见 `THIRD_PARTY_NOTICES` 和 [来源说明](docs/provenance.md)。
 
 正式 release 同时提供 `tintfetch_<version>_source.tar.gz`，内含构建二进制所需的

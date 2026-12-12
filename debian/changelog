@@ -1,5 +1,6 @@
 tintfetch (0.3.7~dev-1) UNRELEASED; urgency=medium
 
+  * Build the package from the Rust crate with vendored dependencies.
   * Initial development packaging; not submitted to the Debian archive.
   * Complete embedded artwork/data provenance, color conversion attribution,
     offline audit checks and installed-package smoke tests.

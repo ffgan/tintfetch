@@ -11,8 +11,8 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE_DIRS = ('assets', 'cmd', 'configs', 'internal', 'scripts', 'docs', 'packaging', 'debian', 'e2e', '.github')
-SOURCE_FILES = ('main.go', 'go.mod', '.go-version', 'Makefile', 'LICENSE', 'COPYING', 'THIRD_PARTY_NOTICES', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md', '.gitignore', '.editorconfig')
+SOURCE_DIRS = ('assets', 'src', 'data', 'scripts', 'docs', 'packaging', 'debian', '.github', 'vendor', '.cargo')
+SOURCE_FILES = ('Cargo.toml', 'Cargo.lock', 'build.rs', 'Makefile', 'LICENSE', 'COPYING', 'THIRD_PARTY_NOTICES', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md', '.gitignore', '.editorconfig')
 NOTICES = ('LICENSE', 'COPYING', 'THIRD_PARTY_NOTICES')
 
 
@@ -21,7 +21,7 @@ def required_source():
     for name in SOURCE_DIRS:
         for path in (ROOT / name).rglob('*'):
             if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc':
-                # Debian and Go build artifacts are not corresponding source.
+                # Debian build artifacts are not corresponding source.
                 rel = path.relative_to(ROOT).as_posix()
                 if rel.startswith(('debian/.debhelper/', 'debian/tintfetch/')) or path.name in ('debhelper-build-stamp', 'files') or path.name.endswith(('.substvars', '.debhelper')):
                     continue

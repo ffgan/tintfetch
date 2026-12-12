@@ -17,46 +17,23 @@ artwork is embedded in the executable. Distribution names and marks remain
 the property of their respective owners; no endorsement is implied.
 
 The former github.com/armon/go-radix dependency has been replaced by an original
-minimal prefix registry; no third-party Go module is required for this build.
+minimal prefix registry.
 
-Go runtime and standard library (included in compiled Go executables)
-Source: https://go.dev/
-License: BSD-3-Clause
-
-Copyright 2009 The Go Authors.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-   * Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above
-copyright notice, this list of conditions and the following disclaimer
-in the documentation and/or other materials provided with the
-distribution.
-   * Neither the name of Google LLC nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+Rust standard library, serde, serde_json, and libc
+These components are dual-licensed under MIT OR Apache-2.0, except memchr
+(Unlicense OR MIT) and unicode-ident ((MIT OR Apache-2.0) AND Unicode-3.0).
+unicode-ident is a build-time dependency of the serde derive macros and is
+not linked into the executable. Tintfetch elects the MIT option wherever one
+is offered. Crate sources and their license files are vendored under vendor/
+so release builds do not download them. The Rust standard library is provided
+by the toolchain used to compile the executable.
 
 Additional artwork is matched against pinned HyFetch revisions in
 docs/provenance.json, including the historical AOSC OS/Retro logo.
 Native HyFetch preset/font data and color behavior are derived from HyFetch
 under the MIT license above. Preset source comments are retained in the JSON.
 
-OKHSL / Oklab conversion in internal/hyfetch/okhsl.go
+OKHSL / Oklab conversion in src/hyfetch/okhsl.rs
 Copyright (c) 2021 Björn Ottosson
 License: MIT (full permission and warranty text in LICENSE)
 Source: https://bottosson.github.io/misc/ok_color.h
@@ -64,7 +41,7 @@ Pinned reference: bottosson/bottosson.github.io at
 7561fbab5c8b982020ed212aebb0b8620c44b228 (misc/ok_color.h)
 
 Fastfetch reference-derived module behavior and ARM data
-The ARM registry in internal/CLI/armids_data.go follows the Fastfetch cpu_arm.h
+The ARM registry in src/sysinfo/arm.rs follows the Fastfetch cpu_arm.h
 table, which itself cites util-linux lscpu-arm.c data. The combined generated
 registry is distributed under GPL-2.0-or-later AND MIT,
 observing util-linux's GPL terms and preserving Fastfetch's MIT notice.
@@ -101,9 +78,9 @@ Source: https://github.com/util-linux/util-linux/blob/d6abbbab2cf284597720b8426f
 Full GPL version 2 license text: COPYING
 
 The checked-in source input and scripts/generate-arm-ids.py reproduce
-internal/CLI/armids_data.go. Fastfetch additions and display spellings retain
+src/sysinfo/arm.rs. Fastfetch additions and display spellings retain
 the MIT terms above. The combined registry follows GPL-2.0-or-later AND MIT;
 Tintfetch executables incorporating it are distributed under GPL-2.0-or-later.
-Other application source files retain their MIT licenses. The Go runtime's
-BSD-3-Clause notice above remains applicable. Preserve all of these notices
-and provide complete corresponding source when redistributing executables.
+Other application source files retain their MIT licenses. Vendored crates are
+used under their MIT option. Preserve all of these notices and provide complete
+corresponding source when redistributing executables.
